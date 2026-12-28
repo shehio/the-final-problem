@@ -20,6 +20,11 @@ connectInject:
 meshGateway:
   enabled: true
   replicas: 1
+  service:
+    # Also a load balancer. install_consul.sh fills this in.
+    additionalSpec: |
+      loadBalancerSourceRanges:
+        - __ALLOWED_CIDR__
 
 controller:
   enabled: true

@@ -1,4 +1,4 @@
-"""Kafka's external listener and the Consul UI must not be open to the whole internet.
+"""Kafka's external listener and Consul's load balancers must not be open to the whole internet.
 
 Runs the real provision scripts with helm, kubectl and curl stubbed, and checks
 that each LoadBalancer they create is limited to the operator's own IP.
@@ -57,6 +57,15 @@ def test_consul_ui_limited_to_operator_ip(tmp_path):
     assert service['type'] == 'LoadBalancer'
     spec = yaml.safe_load(service.get('additionalSpec') or '{}')
     assert spec.get('loadBalancerSourceRanges') == [f'{OPERATOR_IP}/32'], service
+
+
+def test_consul_mesh_gateway_limited_to_operator_ip(tmp_path):
+    """The chart gives the mesh gateway a LoadBalancer service unless told otherwise."""
+    _run(COMPONENTS / 'consul' / 'install_consul.sh', tmp_path)
+    values = yaml.safe_load((tmp_path / 'values.yaml').read_text())
+    assert values['meshGateway']['enabled']
+    spec = yaml.safe_load(values['meshGateway']['service']['additionalSpec'])
+    assert spec == {'loadBalancerSourceRanges': [f'{OPERATOR_IP}/32']}
 
 
 def test_raw_values_fail_closed():
