@@ -20,6 +20,11 @@ connectInject:
 meshGateway:
   enabled: true
   replicas: 1
+  service:
+    # Also a load balancer. install_consul.sh fills this in.
+    additionalSpec: |
+      loadBalancerSourceRanges:
+        - __ALLOWED_CIDR__
 
 controller:
   enabled: true
@@ -29,3 +34,8 @@ ui:
   service:
     enabled: true
     type: LoadBalancer
+    # ACLs are off, so only the operator's IP may reach the UI and API.
+    # install_consul.sh fills this in.
+    additionalSpec: |
+      loadBalancerSourceRanges:
+        - __ALLOWED_CIDR__

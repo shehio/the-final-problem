@@ -35,7 +35,7 @@ module "myapp-vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "19.16.0"
+  version = "20.37.2"
 
   cluster_name = var.k8s_cluster_name
   cluster_version = var.k8s_version
@@ -45,6 +45,10 @@ module "eks" {
 
   # to access cluster externally with kubectl
   cluster_endpoint_public_access = true
+  cluster_endpoint_public_access_cidrs = [var.allowed_cidr]
+
+  # give whoever runs terraform access with kubectl
+  enable_cluster_creator_admin_permissions = true
 
   node_security_group_additional_rules = {                                                                  
     all_ingress = {
@@ -52,7 +56,7 @@ module "eks" {
       to_port     = 0
       protocol    = "-1"
       type        = "ingress"
-      cidr_blocks = ["0.0.0.0/0"]
+      cidr_blocks = [var.vpc_cidr_block]
     }
   }
 
@@ -81,4 +85,8 @@ module "eks" {
 resource "aws_eks_addon" "ebs" {
   cluster_name      = module.eks.cluster_name
   addon_name        = "aws-ebs-csi-driver"
+
+  # Since 1.30, EKS no longer marks gp2 as the default StorageClass. The Consul, Cassandra,
+  # and Redis charts name none, so without a default their volumes stay Pending.
+  configuration_values = jsonencode({ defaultStorageClass = { enabled = true } })
 }

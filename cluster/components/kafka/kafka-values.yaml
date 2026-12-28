@@ -14,6 +14,11 @@ spec:
         port: 9094  # Choose a different port for external access
         type: loadbalancer
         tls: false  # Enable TLS for external communication
+        configuration:
+          # No auth on this listener, so only the operator's IP may reach it.
+          # kafka_cluster_provision.sh fills this in; applied raw, it is rejected.
+          loadBalancerSourceRanges:
+            - __ALLOWED_CIDR__
     storage:
       type: ephemeral
   zookeeper:
