@@ -85,4 +85,8 @@ module "eks" {
 resource "aws_eks_addon" "ebs" {
   cluster_name      = module.eks.cluster_name
   addon_name        = "aws-ebs-csi-driver"
+
+  # Since 1.30, EKS no longer marks gp2 as the default StorageClass. The Consul, Cassandra,
+  # and Redis charts name none, so without a default their volumes stay Pending.
+  configuration_values = jsonencode({ defaultStorageClass = { enabled = true } })
 }
