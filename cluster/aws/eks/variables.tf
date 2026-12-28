@@ -9,7 +9,7 @@ variable public_subnet_cidr_blocks {
 }
 
 variable k8s_version {
-    default = "1.27"
+    default = "1.36"
 }
 
 variable k8s_cluster_name {
@@ -18,6 +18,10 @@ variable k8s_cluster_name {
 
 variable aws_region {
   default = "us-east-1"
+}
+
+# Who may reach the cluster's public API endpoint. cluster_provision.sh sets it to your own IP.
+variable allowed_cidr {
 }
 
 variable aws_access_key_id {
