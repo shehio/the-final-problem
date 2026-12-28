@@ -1,5 +1,4 @@
 cassandra-driver==3.30.0
-cassandra-migrate==0.3.2
 chess==1.11.2
 kafka-python==3.0.7
 kazoo==2.11.0

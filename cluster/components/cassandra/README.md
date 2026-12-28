@@ -4,11 +4,14 @@
    op item edit the-final-problem-cassandra \
      "password=$(kubectl get secret --namespace default my-cassandra -o jsonpath='{.data.cassandra-password}' | base64 -d)"
    ```
-3. Add the password to `cassandra-migrate.yaml`
-4. Run `cassandra-migrate migrate -c cassandra-migrate.yaml` to migrate the schema
-5. Run the migration, letting `op run` inject the password from 1Password (nothing secret touches disk):
+3. Create the schema. This runs inside the pod, which already has the password:
    ```sh
-   kubectl port-forward --namespace default svc/my-cassandra-2 9042:9042 &
+   cat migrations/*.cql | kubectl exec -i --namespace default my-cassandra-0 -- \
+     sh -c 'cqlsh -u cassandra -p "$CASSANDRA_PASSWORD"'
+   ```
+4. Run the migration, letting `op run` inject the password from 1Password (nothing secret touches disk):
+   ```sh
+   kubectl port-forward --namespace default svc/my-cassandra 9042:9042 &
    cd demo && op run --env-file=cassandra.env -- python migrate_pgn.py
    ```
    `cassandra.env` holds only the `op://Private/the-final-problem-cassandra/password` reference;

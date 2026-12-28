@@ -8,7 +8,7 @@ from cassandra.auth import PlainTextAuthProvider
 # Cassandra connection details
 CASSANDRA_HOSTS = ['127.0.0.1']
 CASSANDRA_PORT = 9042
-CASSANDRA_KEYSPACE = 'my_keyspace'
+CASSANDRA_KEYSPACE = 'chess'
 CASSANDRA_USERNAME = 'cassandra'
 CASSANDRA_PASSWORD = os.environ['CASSANDRA_PASSWORD']  # Injected by `op run --env-file=cassandra.env`; see ../README.md
 
